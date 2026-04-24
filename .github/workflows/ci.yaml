@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Run tests
+        working-directory: app
+        run: go test ./...
+
+      - name: Build Go binary (sanity check)
+        working-directory: app
+        run: go build -o /dev/null .
+
+      - name: Build Docker image
+        run: docker build -t kubeobs-app:${{ github.sha }} ./app
+
+      # Trivy scans the image for known CVEs
+      - name: Scan image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: kubeobs-app:${{ github.sha }}
+          format: table
+          exit-code: "0"       # don't fail the build, just report
+          severity: HIGH,CRITICAL
+
+      # kubeval checks that your YAML is valid Kubernetes manifest syntax
+      - name: Validate Kubernetes manifests (kubeval)
+        uses: instrumenta/kubeval-action@master
+        with:
+          files: k8s

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: default
+data:
+  # Non-sensitive config your app can read as env vars
+  APP_ENV: "production"
+  LOG_LEVEL: "info"

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeobs-app
+  namespace: default
+  labels:
+    app: kubeobs-app
+spec:
+  # ClusterIP means it's only reachable inside the cluster.
+  # Use `kubectl port-forward` to reach it from your laptop.
+  type: ClusterIP
+  selector:
+    app: kubeobs-app
+  ports:
+    - port: 80
+      targetPort: 8080

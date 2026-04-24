@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeobs-app
+  namespace: default
+  labels:
+    app: kubeobs-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubeobs-app
+  template:
+    metadata:
+      labels:
+        app: kubeobs-app
+      annotations:
+        # This tells Prometheus to scrape this pod automatically
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: app
+          image: deexithparand/kubeobs-app:latest
+          ports:
+            - containerPort: 8080
+
+          # Pull config values from the ConfigMap
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+
+          # Kubernetes calls /healthz to know if this pod should receive traffic
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          # CPU/memory limits matter for HPA — it needs a request to calculate %
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

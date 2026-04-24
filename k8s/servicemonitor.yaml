@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubeobs-app
+  namespace: default
+  labels:
+    # This label must match what kube-prometheus-stack looks for
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: kubeobs-app
+  endpoints:
+    - port: "80"
+      path: /metrics
+      interval: 15s

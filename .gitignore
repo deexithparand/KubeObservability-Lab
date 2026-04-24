@@ -1,0 +1,19 @@
+# Go
+app/server
+app/*.exe
+app/*.test
+
+# Docker
+.dockerignore
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Secrets (never commit these)
+*.env
+.env*
